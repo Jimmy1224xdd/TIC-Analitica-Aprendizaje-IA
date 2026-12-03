@@ -6,22 +6,24 @@ on:
       - '**'
     tags:
       - '**'
+  create:
+  delete:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: sync-azure-devops
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository with full history
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Push branch or mirror to Azure DevOps
+      - name: Mirror all branches and tags to Azure DevOps
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AZURE_DEVOPS_PAT: ${{ secrets.AZURE_DEVOPS_PAT }}
           AZURE_REPO_PATH: dev.azure.com/JimmyArias/TIC-Analitica-Aprendizaje-IA/_git/TIC-Analitica-Aprendizaje-IA
         run: |
@@ -30,15 +32,11 @@ jobs:
             exit 1
           fi
 
-          git remote add azure "https://pat:${AZURE_DEVOPS_PAT}@${AZURE_REPO_PATH}"
-
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            git fetch origin '+refs/heads/*:refs/remotes/origin/*'
-            for branch in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/ | grep -v '^origin/HEAD$'); do
-              local_branch="${branch#origin/}"
-              git push azure "refs/remotes/${branch}:refs/heads/${local_branch}"
-            done
-            git push azure --tags
-          else
-            git push azure "HEAD:${GITHUB_REF}"
-          fi
+          git init --bare mirror_repo
+          cd mirror_repo
+          git fetch "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "+refs/heads/*:refs/heads/*" \
+            "+refs/tags/*:refs/tags/*"
+          git push --prune "https://pat:${AZURE_DEVOPS_PAT}@${AZURE_REPO_PATH}" \
+            "+refs/heads/*:refs/heads/*" \
+            "+refs/tags/*:refs/tags/*"
