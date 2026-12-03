@@ -1,0 +1,42 @@
+name: Sync GitHub to Azure DevOps
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - '**'
+  create:
+  delete:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-azure-devops
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror all branches and tags to Azure DevOps
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AZURE_DEVOPS_PAT: ${{ secrets.AZURE_DEVOPS_PAT }}
+          AZURE_REPO_PATH: dev.azure.com/JimmyArias/TIC-Analitica-Aprendizaje-IA/_git/TIC-Analitica-Aprendizaje-IA
+        run: |
+          if [ -z "$AZURE_DEVOPS_PAT" ]; then
+            echo "Error: falta configurar el secreto AZURE_DEVOPS_PAT en GitHub."
+            exit 1
+          fi
+
+          git init --bare mirror_repo
+          cd mirror_repo
+          git fetch "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "+refs/heads/*:refs/heads/*" \
+            "+refs/tags/*:refs/tags/*"
+          git push --prune "https://pat:${AZURE_DEVOPS_PAT}@${AZURE_REPO_PATH}" \
+            "+refs/heads/*:refs/heads/*" \
+            "+refs/tags/*:refs/tags/*"
