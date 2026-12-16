@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Croquis Interactivo — Tablero de Analítica de Aprendizaje e IA Generativa (EPN 2026-B)</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-muted: #edf2f7;
+      --border: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --epn-navy: #003865;
+      --epn-navy-dark: #002342;
+      /* Paleta Okabe-Ito accesible para daltonismo + contraste AA */
+      --okabe-blue: #005b96;
+      --okabe-vermilion: #c2410c;
+      --okabe-green: #047857;
+      --okabe-purple: #7e22ce;
+      --okabe-amber: #b45309;
+      --focus-ring: #d55e00;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    /* WCAG 2.4.1 Skip to content */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--epn-navy-dark);
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      z-index: 1000;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 0.5rem;
+      top: 0.5rem;
+      outline: 3px solid var(--focus-ring);
+    }
+
+    /* WCAG 2.4.7 Focus visible */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    header.topbar {
+      background: var(--epn-navy);
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      border-bottom: 4px solid #d55e00;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.25;
+    }
+    .brand p {
+      margin: 0.2rem 0 0;
+      font-size: 0.88rem;
+      color: #dbeafe;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .badge-live { background: #ecfdf5; color: #065f46; border: 1px solid #047857; }
+    .badge-offline { background: #fffbeb; color: #92400e; border: 1px solid #b45309; }
+    .badge-privacy { background: #eff6ff; color: #1e3a8a; border: 1px solid #1d4ed8; }
+    .badge-sig { background: #ecfdf5; color: #065f46; border: 1px solid #047857; }
+    .badge-ns { background: #f1f5f9; color: #334155; border: 1px solid #94a3b8; }
+
+    .container {
+      max-width: 1280px;
+      margin: 1.25rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+
+    /* Barra de filtros globales */
+    .controls-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 1rem;
+    }
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 190px;
+    }
+    .control-field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    select, input[type="url"] {
+      padding: 0.48rem 0.65rem;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+    .checkbox-field {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .checkbox-field input { width: 1.05rem; height: 1.05rem; }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid transparent;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--epn-navy);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--epn-navy-dark); }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--epn-navy);
+      border-color: var(--epn-navy);
+    }
+    .btn-secondary:hover { background: #eff6ff; }
+    .btn-secondary[aria-pressed="true"] {
+      background: var(--epn-navy);
+      color: #ffffff;
+    }
+
+    /* Pestañas accesibles WCAG */
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.4rem;
+    }
+    .tab-btn {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--epn-navy);
+      color: #ffffff;
+      border-color: var(--epn-navy);
+    }
+
+    .tabpanel[hidden] { display: none; }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--bg-muted);
+      padding-bottom: 0.6rem;
+    }
+    .card h2, .card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--epn-navy);
+    }
+    .kpi-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .kpi-value {
+      font-size: 1.95rem;
+      font-weight: 800;
+      color: var(--epn-navy);
+      margin: 0.25rem 0;
+    }
+    .kpi-sub {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Barras accesibles con etiquetas explícitas */
+    .bar-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .bar-row { display: flex; flex-direction: column; gap: 0.25rem; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .bar-track {
+      width: 100%;
+      height: 16px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--okabe-blue);
+    }
+    .bar-fill.vermilion { background: var(--okabe-vermilion); }
+    .bar-fill.green { background: var(--okabe-green); }
+    .bar-fill.purple { background: var(--okabe-purple); }
+
+    /* Tablas semánticas accesibles */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+    }
+    th, td {
+      padding: 0.55rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+    tbody tr:hover { background: #f8fafc; }
+
+    .note-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--okabe-blue);
+      padding: 0.75rem 1rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+    .warn-box {
+      background: #fff7ed;
+      border-left: 4px solid var(--okabe-vermilion);
+      padding: 0.75rem 1rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 2rem auto;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media print {
+      .controls-bar, .tablist, .no-print, .skip-link { display: none !important; }
+      .tabpanel[hidden] { display: block !important; page-break-inside: avoid; margin-bottom: 1.5rem; }
+      body { background: #ffffff; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Plataforma de Analítica de Aprendizaje e IA Generativa — Croquis Interactivo</h1>
+        <p>Escuela Politécnica Nacional (FIS · 2026-B) · Componente B (Sebastián Correa) consumiendo API del Componente A (Jimmy Arias)</p>
+      </div>
+      <div class="status-group">
+        <span id="api-status-badge" class="badge badge-offline" role="status">Conectando con API Componente A…</span>
+        <span class="badge badge-privacy">Privacidad LOPDP: Cero PII · n ≥ 5</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Barra de filtros globales -->
+    <section class="controls-bar" aria-label="Filtros globales y conexión a API">
+      <div class="control-field">
+        <label for="course-select">Curso Piloto (EPN 2026-B)</label>
+        <select id="course-select">
+          <option value="all">Todos los cursos piloto (Agregado)</option>
+          <option value="ISWD543-IA">ISWD543-IA — Inteligencia Artificial y Ciencia de Datos</option>
+          <option value="ISWD613-WEB">ISWD613-WEB — Aplicaciones Web y Arquitectura</option>
+        </select>
+      </div>
+
+      <div class="control-field">
+        <label for="groupby-select">Comparación Estadística</label>
+        <select id="groupby-select">
+          <option value="ai_user_group">Con IA vs. Sin IA</option>
+          <option value="ai_pedagogical_mode">Uso Asistido vs. Uso Automatizado</option>
+        </select>
+      </div>
+
+      <label class="checkbox-field" for="sensitivity-check">
+        <input id="sensitivity-check" type="checkbox" />
+        <span>Análisis de sensibilidad (excluir flags de calidad)</span>
+      </label>
+
+      <div class="control-field" style="min-width: 230px;">
+        <label for="api-base-url">URL Base API Componente A</label>
+        <input id="api-base-url" type="url" value="http://localhost:8000" />
+      </div>
+
+      <button id="reload-btn" type="button" class="btn-primary">Actualizar desde API</button>
+    </section>
+
+    <!-- Navegación de los 6 módulos -->
+    <nav class="tablist" role="tablist" aria-label="Módulos del tablero de analítica de aprendizaje">
+      <button class="tab-btn" role="tab" id="tab-m1" aria-controls="panel-m1" aria-selected="true">1. Resumen General</button>
+      <button class="tab-btn" role="tab" id="tab-m2" aria-controls="panel-m2" aria-selected="false">2. Rendimiento Académico</button>
+      <button class="tab-btn" role="tab" id="tab-m3" aria-controls="panel-m3" aria-selected="false">3. Motivación (MSLQ / IMI)</button>
+      <button class="tab-btn" role="tab" id="tab-m4" aria-controls="panel-m4" aria-selected="false">4. Patrones de Uso de IA</button>
+      <button class="tab-btn" role="tab" id="tab-m5" aria-controls="panel-m5" aria-selected="false">5. Modelos ML y Perfiles</button>
+      <button class="tab-btn" role="tab" id="tab-m6" aria-controls="panel-m6" aria-selected="false">6. Confiabilidad y Reportes</button>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <!-- MÓDULO 1: RESUMEN GENERAL -->
+      <section id="panel-m1" class="tabpanel" role="tabpanel" aria-labelledby="tab-m1">
+        <div class="note-box">
+          <strong>Endpoint consumido:</strong> <code>GET /api/v1/courses/{course_id}/summary</code> ·
+          <span id="demo-banner-text">Dataset piloto sintético de demostración (128 estudiantes ficticios, cero PII).</span>
+        </div>
+
+        <div class="grid-4" id="m1-kpis"></div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <h2>Auditoría Ética (LOPDP) y Control de Calidad</h2>
+              <span class="badge badge-privacy">SHA-256 + Salt</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption>Conteo agregado de reglas de calidad aplicadas en ingesta Microsoft Forms</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Regla / Bandera</th>
+                    <th scope="col">Acción del Pipeline</th>
+                    <th scope="col">Registros</th>
+                  </tr>
+                </thead>
+                <tbody id="m1-quality-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Cruce Encuesta (Forms) ↔ Calificaciones (Moodle)</h2>
+            </div>
+            <div id="m1-match-bars" class="bar-list"></div>
+            <p class="kpi-sub" style="margin-top:1rem;">
+              El cruce se ejecuta exclusivamente mediante <code>student_hash</code> sin almacenar correos ni nombres. Ninguna vista del Componente B recibe identificadores personales.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- MÓDULO 2: RENDIMIENTO ACADÉMICO -->
+      <section id="panel-m2" class="tabpanel" role="tabpanel" aria-labelledby="tab-m2" hidden>
+        <div class="note-box">
+          <strong>Endpoint consumido:</strong> <code>GET /api/v1/analytics/comparative</code> · Comparación con selección automática de prueba (Welch <em>t</em> vs. Mann-Whitney <em>U</em>), <strong><em>d</em> de Cohen e IC 95 % bootstrap</strong>.
+        </div>
+
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-header">
+            <h2>Impacto de la IA Generativa en el Rendimiento Académico (0–10)</h2>
+            <button type="button" class="btn-secondary no-print" data-toggle-view="m2" aria-pressed="false">Ver como tabla</button>
+          </div>
+          <div id="m2-visual">
+            <div class="grid-2" style="margin-bottom: 0;">
+              <div id="m2-grade-stat-card"></div>
+              <div>
+                <h3 style="margin-bottom: 0.75rem;">Promedio Académico por Modalidad Pedagógica de Uso</h3>
+                <div id="m2-mode-bars" class="bar-list"></div>
+              </div>
+            </div>
+          </div>
+          <div id="m2-table-view" class="table-wrap" hidden>
+            <table>
+              <caption>Resumen tabular de rendimiento académico por modalidad pedagógica (escala 0–10)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Modalidad Pedagógica</th>
+                  <th scope="col">n</th>
+                  <th scope="col">Promedio (0–10)</th>
+                  <th scope="col">Autoeficacia MSLQ</th>
+                  <th scope="col">Autorregulación MSLQ</th>
+                  <th scope="col">Dependencia IA</th>
+                </tr>
+              </thead>
+              <tbody id="m2-mode-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 3: MOTIVACIÓN MSLQ / IMI -->
+      <section id="panel-m3" class="tabpanel" role="tabpanel" aria-labelledby="tab-m3" hidden>
+        <div class="note-box">
+          <strong>Endpoint consumido:</strong> <code>GET /api/v1/analytics/comparative</code> · Forest Plot accesible de tamaños de efecto (<em>d</em> de Cohen con IC 95 %) corregidos por múltiples comparaciones (Benjamini-Hochberg FDR).
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 id="m3-heading">Tamaños de Efecto (d de Cohen e IC 95 %) — Subescalas MSLQ e IMI</h2>
+            <button type="button" class="btn-secondary no-print" data-toggle-view="m3" aria-pressed="false">Ver como tabla</button>
+          </div>
+          <div id="m3-visual">
+            <figure style="margin:0;">
+              <div id="m3-forest-svg-wrap" style="overflow-x:auto;"></div>
+              <figcaption class="kpi-sub" style="margin-top:0.5rem;">
+                La línea vertical punteada representa efecto nulo (<em>d</em> = 0). Valores positivos favorecen al Grupo A; valores negativos favorecen al Grupo B.
+              </figcaption>
+            </figure>
+          </div>
+          <div id="m3-table-view" class="table-wrap" hidden>
+            <table>
+              <caption>Comparación estadística completa por subescala motivacional y rendimiento</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Indicador / Subescala</th>
+                  <th scope="col">Grupo A (Media ± DE)</th>
+                  <th scope="col">Grupo B (Media ± DE)</th>
+                  <th scope="col">Prueba</th>
+                  <th scope="col">p-valor (FDR)</th>
+                  <th scope="col">d de Cohen [IC 95 %]</th>
+                  <th scope="col">Magnitud</th>
+                </tr>
+              </thead>
+              <tbody id="m3-comp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 4: PATRONES DE USO DE IA -->
+      <section id="panel-m4" class="tabpanel" role="tabpanel" aria-labelledby="tab-m4" hidden>
+        <div class="note-box">
+          <strong>Endpoint consumido:</strong> <code>GET /api/v1/analytics/ai-usage</code> · Distribuciones agregadas de frecuencia, herramientas, actividades, acceso gratuito/pago y dependencia percibida.
+        </div>
+
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div class="card-header">
+            <h2>Patrones de Uso de Herramientas de IA Generativa</h2>
+            <button type="button" class="btn-secondary no-print" data-toggle-view="m4" aria-pressed="false">Ver como tabla</button>
+          </div>
+          <div id="m4-visual">
+            <div class="grid-2" style="margin-bottom:1rem;">
+              <div>
+                <h3 style="margin-bottom:0.6rem;">Frecuencia de Uso (IA_01)</h3>
+                <div id="m4-freq-bars" class="bar-list"></div>
+              </div>
+              <div>
+                <h3 style="margin-bottom:0.6rem;">Herramientas Utilizadas (IA_02)</h3>
+                <div id="m4-tools-bars" class="bar-list"></div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div>
+                <h3 style="margin-bottom:0.6rem;">Actividades Académicas con IA (IA_04)</h3>
+                <div id="m4-tasks-bars" class="bar-list"></div>
+              </div>
+              <div>
+                <h3 style="margin-bottom:0.6rem;">Dependencia y Brecha de Acceso (IA_03)</h3>
+                <div id="m4-dep-alert" class="warn-box"></div>
+                <div id="m4-access-bars" class="bar-list"></div>
+              </div>
+            </div>
+          </div>
+          <div id="m4-table-view" class="table-wrap" hidden>
+            <table>
+              <caption>Distribución tabular de frecuencia y modalidades de uso de IA generativa</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Dimensión</th>
+                  <th scope="col">Conteo (n)</th>
+                  <th scope="col">Porcentaje (%)</th>
+                </tr>
+              </thead>
+              <tbody id="m4-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 5: MODELOS ML Y PERFILES -->
+      <section id="panel-m5" class="tabpanel" role="tabpanel" aria-labelledby="tab-m5" hidden>
+        <div class="note-box">
+          <strong>Endpoint consumido:</strong> <code>GET /api/v1/analytics/ml-patterns</code> · Segmentación no supervisada (<code>PCA + K-Means</code>) y predicción de rendimiento con validación cruzada 5-Fold (<code>Random Forest</code> y <code>Ridge</code>).
+        </div>
+
+        <div class="card" style="margin-bottom:1.25rem;">
+          <div class="card-header">
+            <h2>Perfiles Estudiantiles Detectados (PCA + K-Means)</h2>
+            <div>
+              <span id="m5-silhouette-badge" class="badge badge-privacy">Silhouette: —</span>
+              <button type="button" class="btn-secondary no-print" data-toggle-view="m5" aria-pressed="false" style="margin-left:0.5rem;">Ver como tabla</button>
+            </div>
+          </div>
+
+          <div id="m5-visual">
+            <div class="grid-3" id="m5-clusters-grid"></div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div>
+                <h3 style="margin-bottom:0.6rem;">Importancia de Variables Predictivas (Permutación)</h3>
+                <div id="m5-importance-bars" class="bar-list"></div>
+              </div>
+              <div>
+                <h3 style="margin-bottom:0.6rem;">Desempeño de Modelos Supervisados (5-Fold CV)</h3>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Modelo</th>
+                        <th scope="col">R²</th>
+                        <th scope="col">MAE</th>
+                        <th scope="col">RMSE</th>
+                      </tr>
+                    </thead>
+                    <tbody id="m5-models-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="m5-table-view" class="table-wrap" hidden>
+            <table>
+              <caption>Centroides y medias por clúster estudiantil (sin PII)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Arquetipo</th>
+                  <th scope="col">n (%)</th>
+                  <th scope="col">Nota (0–10)</th>
+                  <th scope="col">Frecuencia IA</th>
+                  <th scope="col">Dependencia IA</th>
+                  <th scope="col">Autoeficacia</th>
+                  <th scope="col">Autorregulación</th>
+                </tr>
+              </thead>
+              <tbody id="m5-clusters-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 6: CONFIABILIDAD Y REPORTES -->
+      <section id="panel-m6" class="tabpanel" role="tabpanel" aria-labelledby="tab-m6" hidden>
+        <div class="note-box">
+          <strong>Endpoint consumido:</strong> <code>GET /api/v1/analytics/reliability</code> · Validación psicométrica (α de Cronbach) y módulo de exportación de reportes institucionales (CSV y PDF imprimible).
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <h2>Confiabilidad Psicométrica (α de Cronbach)</h2>
+              <span id="m6-mean-alpha" class="badge badge-live">α media: —</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption>Consistencia interna por subescala (umbral aceptable α ≥ 0.70)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Subescala</th>
+                    <th scope="col">Ítems</th>
+                    <th scope="col">n</th>
+                    <th scope="col">α Cronbach</th>
+                    <th scope="col">Nivel</th>
+                  </tr>
+                </thead>
+                <tbody id="m6-alpha-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Generador de Reportes Docentes (CSV / PDF)</h2>
+            </div>
+            <p>
+              Permite a docentes y coordinadores de la FIS-EPN descargar los resultados agregados del curso seleccionado manteniendo <strong>cero exposición de datos personales</strong>.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin:1rem 0;">
+              <button id="export-csv-btn" type="button" class="btn-primary">Descargar Reporte Comparativo (.CSV)</button>
+              <button id="export-pdf-btn" type="button" class="btn-secondary">Imprimir / Guardar Reporte (.PDF)</button>
+            </div>
+            <div class="warn-box" style="margin-bottom:0;">
+              <strong>Verificación WCAG 2.1 AA incluida en este croquis:</strong>
+              contraste ≥ 4.5:1, navegación completa por teclado (Tab y flechas ←/→ en pestañas), paleta Okabe-Ito, etiquetas textuales, vista tabular alternativa en cada gráfico y anuncios <code>aria-live</code>.
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer role="contentinfo">
+    <div><strong>EPN — Facultad de Ingeniería de Sistemas (2026-B)</strong> · Proyecto TIC Analítica de Aprendizaje e IA Generativa</div>
+    <div>Componente A (API): Jimmy Arias · Componente B (Web/Tablero WCAG 2.1): Sebastián Correa</div>
+  </footer>
+
+  <script>
+    // Respaldo sintético offline idéntico al contrato /api/v1/ del Componente A
+    const FALLBACK_DATA = {
+      health: {
+        status: "offline_fallback",
+        dataset_hash: "demo-offline-2026b",
+        is_synthetic_demo: true,
+        sample_size_n: 128
+      },
+      summary: {
+        course_id: "all",
+        course_name: "Todos los cursos piloto EPN 2026-B (Respaldo Offline)",
+        is_synthetic_demo: true,
+        kpis: {
+          sample_size_n: 128,
+          matched_academic_n: 124,
+          match_rate_pct: 96.9,
+          ai_adoption_rate_pct: 71.9,
+          grade_mean_0_10: 7.98,
+          grade_sd: 0.78,
+          approval_rate_pct: 89.5,
+          attendance_mean_pct: 90.2,
+          mslq_motivation_mean_1_7: 5.12,
+          imi_intrinsic_mean_1_7: 5.08,
+          ai_dependency_mean_1_7: 3.16,
+          flagged_quality_n: 4
+        },
+        quality_report: {
+          raw_rows: 136,
+          accepted_rows: 128,
+          rejected_no_consent: 3,
+          rejected_invalid_email: 2,
+          duplicates_resolved: 3,
+          flagged_incomplete_subscale: 0,
+          flagged_straight_lining: 2,
+          flagged_speeding: 2,
+          consent_rate_pct: 97.76
+        },
+        academic_import_report: {
+          raw_rows: 124,
+          valid_rows: 124,
+          matched_students: 124,
+          match_rate_pct: 96.9
+        }
+      },
+      comparative: {
+        grouping_variable: "ai_user_group",
+        sample_size_n: 128,
+        comparisons: [
+          { metric: "grade_normalized", label: "Rendimiento Académico (0–10)", domain: "rendimiento", suppressed: false, group_a: { name: "con_ia", label: "Con IA", n: 89, mean: 8.15, sd: 0.72 }, group_b: { name: "sin_ia", label: "Sin IA", n: 35, mean: 7.51, sd: 0.74 }, test_used: "welch_t_test", p_value: 0.0001, p_value_fdr: 0.0004, effect_size: 0.88, ci_95_low: 0.48, ci_95_high: 1.29, interpretation: "grande", statistically_significant: true },
+          { metric: "mslq_self_efficacy", label: "MSLQ — Autoeficacia (1–7)", domain: "motivacion_mslq", suppressed: false, group_a: { name: "con_ia", label: "Con IA", n: 92, mean: 5.36, sd: 0.65 }, group_b: { name: "sin_ia", label: "Sin IA", n: 36, mean: 4.66, sd: 0.61 }, test_used: "welch_t_test", p_value: 0.0001, p_value_fdr: 0.0003, effect_size: 1.09, ci_95_low: 0.67, ci_95_high: 1.51, interpretation: "grande", statistically_significant: true },
+          { metric: "mslq_metacognitive_sr", label: "MSLQ — Autorregulación Metacognitiva (1–7)", domain: "motivacion_mslq", suppressed: false, group_a: { name: "con_ia", label: "Con IA", n: 92, mean: 4.98, sd: 0.88 }, group_b: { name: "sin_ia", label: "Sin IA", n: 36, mean: 4.86, sd: 0.62 }, test_used: "mann_whitney_u", p_value: 0.312, p_value_fdr: 0.39, effect_size: 0.15, ci_95_low: -0.22, ci_95_high: 0.51, interpretation: "trivial", statistically_significant: false },
+          { metric: "mslq_intrinsic", label: "MSLQ — Orientación Intrínseca (1–7)", domain: "motivacion_mslq", suppressed: false, group_a: { name: "con_ia", label: "Con IA", n: 92, mean: 5.14, sd: 0.72 }, group_b: { name: "sin_ia", label: "Sin IA", n: 36, mean: 4.61, sd: 0.64 }, test_used: "welch_t_test", p_value: 0.0003, p_value_fdr: 0.0008, effect_size: 0.76, ci_95_low: 0.36, ci_95_high: 1.15, interpretation: "mediano", statistically_significant: true },
+          { metric: "imi_interest_enjoyment", label: "IMI — Interés / Disfrute (1–7)", domain: "motivacion_imi", suppressed: false, group_a: { name: "con_ia", label: "Con IA", n: 92, mean: 5.21, sd: 0.69 }, group_b: { name: "sin_ia", label: "Sin IA", n: 36, mean: 4.58, sd: 0.63 }, test_used: "welch_t_test", p_value: 0.0001, p_value_fdr: 0.0003, effect_size: 0.93, ci_95_low: 0.52, ci_95_high: 1.33, interpretation: "grande", statistically_significant: true },
+          { metric: "imi_perceived_competence", label: "IMI — Competencia Percibida (1–7)", domain: "motivacion_imi", suppressed: false, group_a: { name: "con_ia", label: "Con IA", n: 92, mean: 5.27, sd: 0.67 }, group_b: { name: "sin_ia", label: "Sin IA", n: 36, mean: 4.62, sd: 0.59 }, test_used: "welch_t_test", p_value: 0.0001, p_value_fdr: 0.0003, effect_size: 1.00, ci_95_low: 0.60, ci_95_high: 1.40, interpretation: "grande", statistically_significant: true },
+          { metric: "imi_pressure_tension", label: "IMI — Presión / Tensión (1–7)", domain: "motivacion_imi", suppressed: false, group_a: { name: "con_ia", label: "Con IA", n: 92, mean: 3.87, sd: 0.86 }, group_b: { name: "sin_ia", label: "Sin IA", n: 36, mean: 4.34, sd: 0.71 }, test_used: "welch_t_test", p_value: 0.0031, p_value_fdr: 0.0052, effect_size: -0.57, ci_95_low: -0.96, ci_95_high: -0.18, interpretation: "mediano", statistically_significant: true }
+        ],
+        pedagogical_mode_breakdown: [
+          { mode: "ninguno", label: "No utiliza IA", n: 36, suppressed: false, grade_mean: 7.51, mslq_self_efficacy_mean: 4.66, mslq_metacognitive_sr_mean: 4.86, imi_interest_mean: 4.58, ai_dependency_mean: 1.68 },
+          { mode: "exploratorio", label: "Uso exploratorio", n: 23, suppressed: false, grade_mean: 8.01, mslq_self_efficacy_mean: 5.14, mslq_metacognitive_sr_mean: 5.16, imi_interest_mean: 5.07, ai_dependency_mean: 2.61 },
+          { mode: "asistido", label: "Uso asistido (guía/pistas)", n: 44, suppressed: false, grade_mean: 8.53, mslq_self_efficacy_mean: 5.74, mslq_metacognitive_sr_mean: 5.54, imi_interest_mean: 5.61, ai_dependency_mean: 3.12 },
+          { mode: "automatizado", label: "Uso automatizado (solución directa)", n: 25, suppressed: false, grade_mean: 7.64, mslq_self_efficacy_mean: 4.92, mslq_metacognitive_sr_mean: 3.84, imi_interest_mean: 4.65, ai_dependency_mean: 5.51 }
+        ]
+      },
+      aiUsage: {
+        sample_size_n: 128,
+        frequency_distribution: [
+          { level: 0, label: "Nunca", count: 36, percentage: 28.1, suppressed: false },
+          { level: 1, label: "Rara vez (1–2/mes)", count: 11, percentage: 8.6, suppressed: false },
+          { level: 2, label: "Ocasionalmente (1–2/sem)", count: 24, percentage: 18.8, suppressed: false },
+          { level: 3, label: "Frecuentemente (3–5/sem)", count: 33, percentage: 25.8, suppressed: false },
+          { level: 4, label: "Diariamente", count: 24, percentage: 18.8, suppressed: false }
+        ],
+        tools_usage: [
+          { label: "ChatGPT (OpenAI)", count: 66, percentage: 51.6, suppressed: false },
+          { label: "GitHub Copilot", count: 52, percentage: 40.6, suppressed: false },
+          { label: "Google Gemini", count: 48, percentage: 37.5, suppressed: false },
+          { label: "Claude (Anthropic)", count: 31, percentage: 24.2, suppressed: false },
+          { label: "DeepSeek", count: 27, percentage: 21.1, suppressed: false }
+        ],
+        academic_tasks: [
+          { label: "Explicar conceptos difíciles", count: 64, percentage: 50.0, suppressed: false },
+          { label: "Depurar errores o entender código", count: 61, percentage: 47.7, suppressed: false },
+          { label: "Redactar, resumir o mejorar textos", count: 47, percentage: 36.7, suppressed: false },
+          { label: "Preparar exámenes o cuestionarios de práctica", count: 41, percentage: 32.0, suppressed: false },
+          { label: "Generar soluciones completas de tareas/proyectos", count: 25, percentage: 19.5, suppressed: false }
+        ],
+        access_tier_distribution: [
+          { tier: "Solo versiones gratuitas", count: 56, percentage: 43.8, suppressed: false },
+          { tier: "Suscripción paga o licencia educativa", count: 36, percentage: 28.1, suppressed: false },
+          { tier: "No utilizo IA generativa", count: 36, percentage: 28.1, suppressed: false }
+        ],
+        dependency_summary: { mean: 3.16, sd: 1.48, median: 2.95, high_dependency_pct: 19.5 }
+      },
+      mlPatterns: {
+        sample_size_n: 124,
+        clustering: {
+          silhouette_score: 0.41,
+          clusters: [
+            { cluster_id: 0, archetype: "Uso Estratégico y Alta Autorregulación", size_n: 58, share_pct: 46.8, suppressed: false, profile_means: { grade_normalized: 8.42, ai_usage_level: 2.75, ai_dependency: 2.95, mslq_self_efficacy: 5.62, mslq_metacognitive_sr: 5.48, imi_interest_enjoyment: 5.49 } },
+            { cluster_id: 1, archetype: "Perfil Tradicional / Bajo Uso de IA", size_n: 40, share_pct: 32.3, suppressed: false, profile_means: { grade_normalized: 7.53, ai_usage_level: 0.25, ai_dependency: 1.78, mslq_self_efficacy: 4.71, mslq_metacognitive_sr: 4.88, imi_interest_enjoyment: 4.62 } },
+            { cluster_id: 2, archetype: "Uso Intensivo con Riesgo de Dependencia", size_n: 26, share_pct: 21.0, suppressed: false, profile_means: { grade_normalized: 7.66, ai_usage_level: 3.58, ai_dependency: 5.46, mslq_self_efficacy: 4.91, mslq_metacognitive_sr: 3.86, imi_interest_enjoyment: 4.68 } }
+          ]
+        },
+        predictive_models: {
+          models: [
+            { label: "Random Forest Regressor", r2: 0.42, mae: 0.47, rmse: 0.59 },
+            { label: "Ridge Regression (L2)", r2: 0.46, mae: 0.45, rmse: 0.57 }
+          ],
+          feature_importance: [
+            { label: "MSLQ Autoeficacia (1–7)", importance_mean: 0.28 },
+            { label: "MSLQ Autorregulación Metacognitiva (1–7)", importance_mean: 0.24 },
+            { label: "Dependencia de IA (1–7)", importance_mean: 0.19 },
+            { label: "Frecuencia de Uso de IA (0–4)", importance_mean: 0.14 },
+            { label: "IMI Interés / Disfrute (1–7)", importance_mean: 0.09 }
+          ]
+        }
+      },
+      reliability: {
+        mean_cronbach_alpha: 0.842,
+        subscales: [
+          { label: "Índice de Dependencia de IA", item_count: 4, valid_n: 128, cronbach_alpha: 0.912, interpretation: "Excelente", meets_threshold_0_70: true },
+          { label: "MSLQ — Autoeficacia", item_count: 4, valid_n: 128, cronbach_alpha: 0.864, interpretation: "Bueno", meets_threshold_0_70: true },
+          { label: "MSLQ — Autorregulación Metacognitiva", item_count: 4, valid_n: 128, cronbach_alpha: 0.851, interpretation: "Bueno", meets_threshold_0_70: true },
+          { label: "MSLQ — Valor de la Tarea", item_count: 4, valid_n: 128, cronbach_alpha: 0.845, interpretation: "Bueno", meets_threshold_0_70: true },
+          { label: "IMI — Interés / Disfrute", item_count: 4, valid_n: 128, cronbach_alpha: 0.869, interpretation: "Bueno", meets_threshold_0_70: true },
+          { label: "IMI — Competencia Percibida", item_count: 3, valid_n: 128, cronbach_alpha: 0.818, interpretation: "Bueno", meets_threshold_0_70: true },
+          { label: "IMI — Presión / Tensión", item_count: 3, valid_n: 128, cronbach_alpha: 0.804, interpretation: "Bueno", meets_threshold_0_70: true }
+        ]
+      }
+    };
+
+    let currentState = structuredClone(FALLBACK_DATA);
+
+    function announce(message) {
+      document.getElementById("live-announcer").textContent = message;
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderBarList(containerId, rows, colorClass = "") {
+      const el = document.getElementById(containerId);
+      el.innerHTML = rows.map(r => `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escapeHtml(r.label)}</span>
+            <span>${escapeHtml(r.valueText)}</span>
+          </div>
+          <div class="bar-track" role="img" aria-label="${escapeHtml(r.label)}: ${escapeHtml(r.valueText)}">
+            <div class="bar-fill ${r.colorClass || colorClass}" style="width:${Math.max(2, Math.min(100, r.pct))}%"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderModule1(summary) {
+      const k = summary.kpis;
+      const q = summary.quality_report;
+      const a = summary.academic_import_report;
+
+      document.getElementById("demo-banner-text").textContent = summary.is_synthetic_demo
+        ? `Curso activo: ${summary.course_name} · Dataset piloto sintético (cero PII).`
+        : `Curso activo: ${summary.course_name} · Datos institucionales procesados sin PII.`;
+
+      document.getElementById("m1-kpis").innerHTML = `
+        <article class="card">
+          <div class="kpi-label">Muestra Válida (n)</div>
+          <div class="kpi-value">${k.sample_size_n}</div>
+          <div class="kpi-sub">Consentimiento: ${q.consent_rate_pct}% · Flags calidad: ${k.flagged_quality_n}</div>
+        </article>
+        <article class="card">
+          <div class="kpi-label">Adopción de IA Generativa</div>
+          <div class="kpi-value">${k.ai_adoption_rate_pct}%</div>
+          <div class="kpi-sub">Dependencia media: ${k.ai_dependency_mean_1_7 ?? "—"} / 7</div>
+        </article>
+        <article class="card">
+          <div class="kpi-label">Rendimiento Promedio</div>
+          <div class="kpi-value">${k.grade_mean_0_10 ?? "—"} <span style="font-size:1rem;font-weight:600;">/ 10</span></div>
+          <div class="kpi-sub">DE: ±${k.grade_sd ?? "—"} · Aprobación: ${k.approval_rate_pct ?? "—"}%</div>
+        </article>
+        <article class="card">
+          <div class="kpi-label">Motivación MSLQ / IMI</div>
+          <div class="kpi-value">${k.mslq_motivation_mean_1_7 ?? "—"} / ${k.imi_intrinsic_mean_1_7 ?? "—"}</div>
+          <div class="kpi-sub">Escala Likert 1–7 · Cruce académico: ${k.match_rate_pct}%</div>
+        </article>
+      `;
+
+      const qualityRows = [
+        ["NO_CONSENT", "Rechazo estricto (LOPDP)", q.rejected_no_consent],
+        ["INVALID_INSTITUTIONAL_ID", "Rechazo correo no @epn.edu.ec", q.rejected_invalid_email],
+        ["DUPLICATE_SUBMISSION", "Conserva última respuesta válida", q.duplicates_resolved],
+        ["STRAIGHT_LINING", "Marcado para análisis de sensibilidad", q.flagged_straight_lining],
+        ["SPEEDING_RESPONSE (< 90 s)", "Marcado para análisis de sensibilidad", q.flagged_speeding],
+        ["Registros válidos aceptados", "Seudonimizados (SHA-256 + salt)", q.accepted_rows]
+      ];
+      document.getElementById("m1-quality-tbody").innerHTML = qualityRows.map(r => `
+        <tr><td><strong>${escapeHtml(r[0])}</strong></td><td>${escapeHtml(r[1])}</td><td>${r[2]}</td></tr>
+      `).join("");
+
+      renderBarList("m1-match-bars", [
+        { label: "Encuestas con consentimiento válido", valueText: `${q.accepted_rows} / ${q.raw_rows} brutas`, pct: (q.accepted_rows / Math.max(q.raw_rows, 1)) * 100, colorClass: "" },
+        { label: "Registros cruzados encuesta ↔ Moodle", valueText: `${k.matched_academic_n} (${k.match_rate_pct}%)`, pct: k.match_rate_pct, colorClass: "green" },
+        { label: "Tasa de aprobación académica (≥ 7/10)", valueText: `${k.approval_rate_pct ?? 0}%`, pct: k.approval_rate_pct ?? 0, colorClass: "purple" }
+      ]);
+    }
+
+    function renderModule2(comp) {
+      const grade = comp.comparisons.find(c => c.metric === "grade_normalized");
+      const statCard = document.getElementById("m2-grade-stat-card");
+      if (grade && !grade.suppressed) {
+        const sigBadge = grade.statistically_significant
+          ? `<span class="badge badge-sig">Significativo (p_FDR = ${grade.p_value_fdr})</span>`
+          : `<span class="badge badge-ns">No significativo (p_FDR = ${grade.p_value_fdr})</span>`;
+        statCard.innerHTML = `
+          <h3 style="margin-bottom:0.6rem;">Comparación Principal: ${escapeHtml(grade.group_a.label)} vs. ${escapeHtml(grade.group_b.label)}</h3>
+          <div style="margin-bottom:0.75rem;">${sigBadge}</div>
+          <p><strong>${escapeHtml(grade.group_a.label)} (n=${grade.group_a.n}):</strong> ${grade.group_a.mean} ± ${grade.group_a.sd}</p>
+          <p><strong>${escapeHtml(grade.group_b.label)} (n=${grade.group_b.n}):</strong> ${grade.group_b.mean} ± ${grade.group_b.sd}</p>
+          <p><strong>Prueba aplicada:</strong> <code>${escapeHtml(grade.test_used)}</code></p>
+          <p><strong>Tamaño de efecto (d de Cohen):</strong> <strong>${grade.effect_size}</strong> [IC 95 %: ${grade.ci_95_low}, ${grade.ci_95_high}] · Magnitud: <strong>${escapeHtml(grade.interpretation)}</strong></p>
+        `;
+      } else {
+        statCard.innerHTML = `<p>Datos suprimidos por regla de privacidad (n &lt; 5 en alguno de los grupos).</p>`;
+      }
+
+      const modes = (comp.pedagogical_mode_breakdown || []).filter(m => !m.suppressed);
+      const colors = ["", "purple", "green", "vermilion"];
+      renderBarList("m2-mode-bars", modes.map((m, idx) => ({
+        label: `${m.label} (n=${m.n})`,
+        valueText: `${m.grade_mean ?? "—"} / 10`,
+        pct: ((m.grade_mean ?? 0) / 10) * 100,
+        colorClass: colors[idx % colors.length]
+      })));
+
+      document.getElementById("m2-mode-tbody").innerHTML = modes.map(m => `
+        <tr>
+          <td><strong>${escapeHtml(m.label)}</strong></td>
+          <td>${m.n}</td>
+          <td>${m.grade_mean ?? "—"}</td>
+          <td>${m.mslq_self_efficacy_mean ?? "—"}</td>
+          <td>${m.mslq_metacognitive_sr_mean ?? "—"}</td>
+          <td>${m.ai_dependency_mean ?? "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderModule3(comp) {
+      const items = comp.comparisons.filter(c => !c.suppressed);
+      const grpText = comp.grouping_variable === "ai_pedagogical_mode"
+        ? "Uso Asistido vs. Uso Automatizado"
+        : "Con uso de IA vs. Sin uso de IA";
+      document.getElementById("m3-heading").textContent = `Tamaños de Efecto (d de Cohen e IC 95 %) — ${grpText}`;
+
+      // Forest Plot SVG accesible
+      const rowH = 34;
+      const topPad = 28;
+      const leftPad = 290;
+      const plotW = 360;
+      const rightPad = 140;
+      const totalW = leftPad + plotW + rightPad;
+      const totalH = topPad + items.length * rowH + 30;
+      const minD = -1.6;
+      const maxD = 2.0;
+      const xScale = d => leftPad + ((Math.max(minD, Math.min(maxD, d)) - minD) / (maxD - minD)) * plotW;
+      const zeroX = xScale(0);
+
+      let svgRows = "";
+      items.forEach((c, idx) => {
+        const y = topPad + idx * rowH + 16;
+        const xLow = xScale(c.ci_95_low);
+        const xHigh = xScale(c.ci_95_high);
+        const xMid = xScale(c.effect_size);
+        const color = c.statistically_significant ? (c.effect_size >= 0 ? "#047857" : "#c2410c") : "#475569";
+        svgRows += `
+          <g>
+            <text x="${leftPad - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#0f172a" font-weight="600">${escapeHtml(c.label)}</text>
+            <line x1="${xLow}" y1="${y}" x2="${xHigh}" y2="${y}" stroke="${color}" stroke-width="3" />
+            <line x1="${xLow}" y1="${y - 5}" x2="${xLow}" y2="${y + 5}" stroke="${color}" stroke-width="2" />
+            <line x1="${xHigh}" y1="${y - 5}" x2="${xHigh}" y2="${y + 5}" stroke="${color}" stroke-width="2" />
+            <circle cx="${xMid}" cy="${y}" r="5.5" fill="${color}" />
+            <text x="${leftPad + plotW + 12}" y="${y + 4}" font-size="12" fill="#0f172a" font-weight="700">d=${c.effect_size.toFixed(2)} [${c.ci_95_low.toFixed(2)}, ${c.ci_95_high.toFixed(2)}]</text>
+          </g>
+        `;
+      });
+
+      const ticks = [-1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5];
+      const tickSvg = ticks.map(t => {
+        const tx = xScale(t);
+        return `<text x="${tx}" y="${totalH - 6}" text-anchor="middle" font-size="11" fill="#334155">${t.toFixed(1)}</text>`;
+      }).join("");
+
+      document.getElementById("m3-forest-svg-wrap").innerHTML = `
+        <svg viewBox="0 0 ${totalW} ${totalH}" width="100%" style="max-width:${totalW}px;height:auto;" role="img" aria-label="Gráfico Forest Plot de tamaños de efecto d de Cohen con intervalos de confianza al 95 por ciento">
+          <line x1="${zeroX}" y1="${topPad - 6}" x2="${zeroX}" y2="${totalH - 22}" stroke="#003865" stroke-dasharray="5,4" stroke-width="1.8" />
+          <text x="${zeroX}" y="16" text-anchor="middle" font-size="11" fill="#003865" font-weight="700">Efecto nulo (d = 0)</text>
+          ${svgRows}
+          ${tickSvg}
+        </svg>
+      `;
+
+      document.getElementById("m3-comp-tbody").innerHTML = items.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.label)}</strong></td>
+          <td>${c.group_a.mean} ± ${c.group_a.sd} (n=${c.group_a.n})</td>
+          <td>${c.group_b.mean} ± ${c.group_b.sd} (n=${c.group_b.n})</td>
+          <td><code>${escapeHtml(c.test_used)}</code></td>
+          <td>${c.p_value_fdr}</td>
+          <td><strong>${c.effect_size}</strong> [${c.ci_95_low}, ${c.ci_95_high}]</td>
+          <td><span class="badge ${c.statistically_significant ? "badge-sig" : "badge-ns"}">${escapeHtml(c.interpretation)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderModule4(usage) {
+      const freq = usage.frequency_distribution.filter(f => !f.suppressed);
+      const tools = usage.tools_usage.filter(t => !t.suppressed).slice(0, 6);
+      const tasks = usage.academic_tasks.filter(t => !t.suppressed);
+      const access = usage.access_tier_distribution.filter(a => !a.suppressed);
+      const dep = usage.dependency_summary;
+
+      renderBarList("m4-freq-bars", freq.map(f => ({
+        label: f.label, valueText: `${f.count} (${f.percentage}%)`, pct: f.percentage, colorClass: ""
+      })));
+      renderBarList("m4-tools-bars", tools.map(t => ({
+        label: t.label, valueText: `${t.count} (${t.percentage}%)`, pct: t.percentage, colorClass: "green"
+      })));
+      renderBarList("m4-tasks-bars", tasks.map(t => ({
+        label: t.label, valueText: `${t.count} (${t.percentage}%)`, pct: t.percentage, colorClass: "purple"
+      })));
+
+      document.getElementById("m4-dep-alert").innerHTML = `
+        <strong>Índice de Dependencia de IA:</strong> Media <strong>${dep.mean ?? "—"} / 7</strong> (DE ${dep.sd ?? "—"}) ·
+        <strong>${dep.high_dependency_pct ?? "—"}%</strong> de estudiantes en alerta de dependencia alta (≥ 5.0/7).
+      `;
+      renderBarList("m4-access-bars", access.map(a => ({
+        label: a.tier, valueText: `${a.count} (${a.percentage}%)`, pct: a.percentage, colorClass: "vermilion"
+      })));
+
+      const tableRows = [
+        ...freq.map(f => ["Frecuencia (IA_01)", f.label, f.count, f.percentage]),
+        ...tools.map(t => ["Herramienta (IA_02)", t.label, t.count, t.percentage]),
+        ...tasks.map(t => ["Actividad (IA_04)", t.label, t.count, t.percentage])
+      ];
+      document.getElementById("m4-tbody").innerHTML = tableRows.map(r => `
+        <tr><td>${escapeHtml(r[0])}</td><td><strong>${escapeHtml(r[1])}</strong></td><td>${r[2]}</td><td>${r[3]}%</td></tr>
+      `).join("");
+    }
+
+    function renderModule5(ml) {
+      if (ml.status === "insufficient_sample") {
+        document.getElementById("m5-clusters-grid").innerHTML = `<p>${escapeHtml(ml.detail)}</p>`;
+        return;
+      }
+      document.getElementById("m5-silhouette-badge").textContent = `Silhouette: ${ml.clustering.silhouette_score}`;
+      const clusters = ml.clustering.clusters.filter(c => !c.suppressed);
+
+      document.getElementById("m5-clusters-grid").innerHTML = clusters.map(c => `
+        <article class="card" style="background:#f8fafc;">
+          <div class="kpi-label">Clúster #${c.cluster_id + 1} · ${c.share_pct}% (n=${c.size_n})</div>
+          <h3 style="margin:0.35rem 0 0.6rem;">${escapeHtml(c.archetype)}</h3>
+          <p style="margin:0.2rem 0;"><strong>Nota media:</strong> ${c.profile_means.grade_normalized} / 10</p>
+          <p style="margin:0.2rem 0;"><strong>Autoeficacia MSLQ:</strong> ${c.profile_means.mslq_self_efficacy} / 7</p>
+          <p style="margin:0.2rem 0;"><strong>Autorregulación:</strong> ${c.profile_means.mslq_metacognitive_sr} / 7</p>
+          <p style="margin:0.2rem 0;"><strong>Dependencia IA:</strong> ${c.profile_means.ai_dependency} / 7</p>
+        </article>
+      `).join("");
+
+      const imps = ml.predictive_models.feature_importance;
+      const maxImp = Math.max(...imps.map(i => Math.abs(i.importance_mean)), 0.01);
+      renderBarList("m5-importance-bars", imps.slice(0, 6).map(i => ({
+        label: i.label,
+        valueText: i.importance_mean.toFixed(3),
+        pct: (Math.max(0, i.importance_mean) / maxImp) * 100,
+        colorClass: ""
+      })));
+
+      document.getElementById("m5-models-tbody").innerHTML = ml.predictive_models.models.map(m => `
+        <tr><td><strong>${escapeHtml(m.label)}</strong></td><td>${m.r2}</td><td>${m.mae}</td><td>${m.rmse}</td></tr>
+      `).join("");
+
+      document.getElementById("m5-clusters-tbody").innerHTML = clusters.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.archetype)}</strong></td>
+          <td>${c.size_n} (${c.share_pct}%)</td>
+          <td>${c.profile_means.grade_normalized}</td>
+          <td>${c.profile_means.ai_usage_level}</td>
+          <td>${c.profile_means.ai_dependency}</td>
+          <td>${c.profile_means.mslq_self_efficacy}</td>
+          <td>${c.profile_means.mslq_metacognitive_sr}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderModule6(rel) {
+      document.getElementById("m6-mean-alpha").textContent = `α media: ${rel.mean_cronbach_alpha ?? "—"}`;
+      document.getElementById("m6-alpha-tbody").innerHTML = rel.subscales.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.label)}</strong></td>
+          <td>${s.item_count}</td>
+          <td>${s.valid_n}</td>
+          <td><strong>${s.cronbach_alpha ?? "—"}</strong></td>
+          <td><span class="badge ${s.meets_threshold_0_70 ? "badge-sig" : "badge-offline"}">${escapeHtml(s.interpretation)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderModule1(currentState.summary);
+      renderModule2(currentState.comparative);
+      renderModule3(currentState.comparative);
+      renderModule4(currentState.aiUsage);
+      renderModule5(currentState.mlPatterns);
+      renderModule6(currentState.reliability);
+    }
+
+    async function loadFromApi() {
+      const base = document.getElementById("api-base-url").value.replace(/\/+$/, "");
+      const courseId = document.getElementById("course-select").value;
+      const groupBy = document.getElementById("groupby-select").value;
+      const excludeFlagged = document.getElementById("sensitivity-check").checked;
+      const badge = document.getElementById("api-status-badge");
+
+      try {
+        const healthResp = await fetch(`${base}/api/v1/health`);
+        if (!healthResp.ok) throw new Error("Health error");
+        const health = await healthResp.json();
+
+        const [summary, comparative, aiUsage, mlPatterns, reliability] = await Promise.all([
+          fetch(`${base}/api/v1/courses/${encodeURIComponent(courseId)}/summary`).then(r => r.json()),
+          fetch(`${base}/api/v1/analytics/comparative?course_id=${encodeURIComponent(courseId)}&group_by=${encodeURIComponent(groupBy)}&exclude_flagged=${excludeFlagged}`).then(r => r.json()),
+          fetch(`${base}/api/v1/analytics/ai-usage?course_id=${encodeURIComponent(courseId)}`).then(r => r.json()),
+          fetch(`${base}/api/v1/analytics/ml-patterns?course_id=${encodeURIComponent(courseId)}`).then(r => r.json()),
+          fetch(`${base}/api/v1/analytics/reliability?course_id=${encodeURIComponent(courseId)}`).then(r => r.json())
+        ]);
+
+        currentState = { health, summary, comparative, aiUsage, mlPatterns, reliability };
+        badge.className = "badge badge-live";
+        badge.textContent = `Conectado en vivo a API Componente A (${health.dataset_hash})`;
+        renderAll();
+        announce(`Datos actualizados en vivo desde API Componente A para ${summary.course_name}.`);
+      } catch (err) {
+        currentState = structuredClone(FALLBACK_DATA);
+        badge.className = "badge badge-offline";
+        badge.textContent = "Modo Croquis Offline (inicia uvicorn en puerto 8000 para conexión en vivo)";
+        renderAll();
+        announce("API no disponible localmente. Mostrando respaldo sintético offline.");
+      }
+    }
+
+    // Navegación accesible por pestañas (clic + flechas ← / →)
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function activateTab(tab) {
+      tabs.forEach(t => {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !selected;
+      });
+      announce(`Módulo activo: ${tab.textContent}`);
+    }
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") { e.preventDefault(); const n = tabs[(idx + 1) % tabs.length]; n.focus(); activateTab(n); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); const p = tabs[(idx - 1 + tabs.length) % tabs.length]; p.focus(); activateTab(p); }
+      });
+    });
+
+    // Alternar gráfico <-> tabla accesible (WCAG 1.1.1)
+    document.querySelectorAll("[data-toggle-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mod = btn.getAttribute("data-toggle-view");
+        const visual = document.getElementById(`${mod}-visual`);
+        const table = document.getElementById(`${mod}-table-view`);
+        const showingTable = btn.getAttribute("aria-pressed") === "true";
+        btn.setAttribute("aria-pressed", String(!showingTable));
+        btn.textContent = showingTable ? "Ver como tabla" : "Ver gráfico";
+        visual.hidden = !showingTable;
+        table.hidden = showingTable;
+        announce(showingTable ? "Vista gráfica restaurada." : "Vista tabular accesible activada.");
+      });
+    });
+
+    // Exportación CSV real (Cero PII)
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      const rows = [["metric", "label", "group_a_mean", "group_b_mean", "test_used", "p_value_fdr", "cohens_d", "ci_95_low", "ci_95_high", "interpretation"]];
+      currentState.comparative.comparisons.filter(c => !c.suppressed).forEach(c => {
+        rows.push([c.metric, `"${c.label}"`, c.group_a.mean, c.group_b.mean, c.test_used, c.p_value_fdr, c.effect_size, c.ci_95_low, c.ci_95_high, c.interpretation]);
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `reporte_analitica_ia_${document.getElementById("course-select").value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      announce("Reporte CSV agregado descargado correctamente sin datos personales.");
+    });
+
+    document.getElementById("export-pdf-btn").addEventListener("click", () => window.print());
+    document.getElementById("reload-btn").addEventListener("click", loadFromApi);
+    document.getElementById("course-select").addEventListener("change", loadFromApi);
+    document.getElementById("groupby-select").addEventListener("change", loadFromApi);
+    document.getElementById("sensitivity-check").addEventListener("change", loadFromApi);
+
+    loadFromApi();
+  </script>
+</body>
+</html>
