@@ -1,0 +1,153 @@
+{
+  "slug": "epn-ia-mslq-imi-2026b",
+  "name": "Estudio Académico sobre Uso de IA Generativa, Motivación (MSLQ/IMI) y Aprendizaje — EPN 2026-B",
+  "version": "1.0.0",
+  "collection_channel": "Microsoft Forms Institucional EPN (@epn.edu.ec)",
+  "consent_version": "lopdp-epn-v1.0",
+  "likert_scale": {
+    "min": 1,
+    "max": 7,
+    "reverse_formula": "8 - x"
+  },
+  "total_items": 45,
+  "sections": [
+    {
+      "id": "sec_01_consentimiento",
+      "title": "Consentimiento Informado (LOPDP Ecuador)",
+      "item_count": 1,
+      "items": [
+        {
+          "code": "CONSENT_01",
+          "text": "¿Aceptas participar voluntariamente en este estudio académico bajo las condiciones descritas?",
+          "type": "single_choice",
+          "accepted_value": "Sí, acepto participar voluntariamente",
+          "rejected_value": "No acepto participar",
+          "blocking": true
+        }
+      ]
+    },
+    {
+      "id": "sec_02_contexto_ia",
+      "title": "Contexto Académico y Uso de IA Generativa",
+      "item_count": 10,
+      "items": [
+        { "code": "CTX_01", "subscale": "context", "type": "single_choice", "text": "Selecciona el curso / asignatura desde el cual participas en este estudio", "reverse_coded": false },
+        { "code": "CTX_02", "subscale": "context", "type": "single_choice", "text": "¿Qué semestre estás cursando actualmente en su mayoría?", "reverse_coded": false },
+        { "code": "IA_01", "subscale": "ai_usage", "type": "ordinal_0_4", "text": "Frecuencia de uso de herramientas de IA generativa en la asignatura", "reverse_coded": false },
+        { "code": "IA_02", "subscale": "ai_usage", "type": "multi_choice", "text": "Herramientas de IA generativa utilizadas habitualmente", "reverse_coded": false },
+        { "code": "IA_03", "subscale": "ai_usage", "type": "single_choice", "text": "Tipo de acceso principal a herramientas de IA generativa (gratuito vs. pago)", "reverse_coded": false },
+        { "code": "IA_04", "subscale": "ai_usage", "type": "multi_choice", "text": "Tipos de actividades académicas en las que utiliza IA generativa", "reverse_coded": false },
+        { "code": "IA_05", "subscale": "ai_usage", "type": "single_choice", "text": "Modalidad pedagógica principal de interacción con IA (ninguno, exploratorio, asistido, automatizado)", "reverse_coded": false },
+        { "code": "DEP_01", "subscale": "ai_dependency", "type": "likert_1_7", "text": "Me resulta difícil completar las tareas o prácticas de esta asignatura sin ayuda de una herramienta de IA generativa.", "reverse_coded": false },
+        { "code": "DEP_02", "subscale": "ai_dependency", "type": "likert_1_7", "text": "Siempre verifico, comprendo y pruebo críticamente cada respuesta o fragmento de código generado por la IA antes de usarlo.", "reverse_coded": true },
+        { "code": "DEP_03", "subscale": "ai_dependency", "type": "likert_1_7", "text": "Siento que dependo cada vez más de la IA generativa para resolver problemas técnicos que antes resolvía por mi cuenta.", "reverse_coded": false },
+        { "code": "DEP_04", "subscale": "ai_dependency", "type": "likert_1_7", "text": "En ocasiones entrego o utilizo soluciones sugeridas por la IA sin comprender completamente cómo funcionan internamente.", "reverse_coded": false }
+      ]
+    },
+    {
+      "id": "sec_03_mslq",
+      "title": "Motivación y Estrategias de Aprendizaje — Escala MSLQ (Pintrich et al., 1991)",
+      "item_count": 21,
+      "items": [
+        { "code": "MSLQ_INT_01", "subscale": "mslq_intrinsic", "type": "likert_1_7", "text": "En una asignatura como esta, prefiero material que realmente me rete para poder aprender cosas nuevas.", "reverse_coded": false },
+        { "code": "MSLQ_INT_02", "subscale": "mslq_intrinsic", "type": "likert_1_7", "text": "En esta asignatura, prefiero contenidos que despierten mi curiosidad, aunque sean difíciles de aprender.", "reverse_coded": false },
+        { "code": "MSLQ_INT_03", "subscale": "mslq_intrinsic", "type": "likert_1_7", "text": "Lo más satisfactorio para mí en esta asignatura es intentar comprender el contenido con la mayor profundidad posible.", "reverse_coded": false },
+        { "code": "MSLQ_EXT_01", "subscale": "mslq_extrinsic", "type": "likert_1_7", "text": "Obtener una buena calificación en esta asignatura es lo más satisfactorio para mí en este momento.", "reverse_coded": false },
+        { "code": "MSLQ_EXT_02", "subscale": "mslq_extrinsic", "type": "likert_1_7", "text": "Lo más importante para mí ahora es mejorar mi promedio general, por lo que mi principal preocupación es obtener una buena nota.", "reverse_coded": false },
+        { "code": "MSLQ_EXT_03", "subscale": "mslq_extrinsic", "type": "likert_1_7", "text": "Quiero obtener mejores resultados en esta asignatura que la mayoría de los demás estudiantes.", "reverse_coded": false },
+        { "code": "MSLQ_TV_01", "subscale": "mslq_task_value", "type": "likert_1_7", "text": "Considero que podré utilizar lo que aprendo en esta asignatura en otros cursos o en mi vida profesional.", "reverse_coded": false },
+        { "code": "MSLQ_TV_02", "subscale": "mslq_task_value", "type": "likert_1_7", "text": "Es importante para mí aprender los contenidos de esta asignatura.", "reverse_coded": false },
+        { "code": "MSLQ_TV_03", "subscale": "mslq_task_value", "type": "likert_1_7", "text": "Me interesa mucho el área de conocimiento de esta asignatura.", "reverse_coded": false },
+        { "code": "MSLQ_TV_04", "subscale": "mslq_task_value", "type": "likert_1_7", "text": "Considero que los contenidos de esta asignatura son muy útiles para aprender.", "reverse_coded": false },
+        { "code": "MSLQ_SE_01", "subscale": "mslq_self_efficacy", "type": "likert_1_7", "text": "Confío en que puedo comprender los conceptos más complejos que presenta el docente en esta asignatura.", "reverse_coded": false },
+        { "code": "MSLQ_SE_02", "subscale": "mslq_self_efficacy", "type": "likert_1_7", "text": "Confío en que puedo realizar un excelente trabajo en las tareas, prácticas y exámenes de esta asignatura.", "reverse_coded": false },
+        { "code": "MSLQ_SE_03", "subscale": "mslq_self_efficacy", "type": "likert_1_7", "text": "Estoy seguro/a de que puedo dominar las habilidades que se enseñan en esta asignatura.", "reverse_coded": false },
+        { "code": "MSLQ_SE_04", "subscale": "mslq_self_efficacy", "type": "likert_1_7", "text": "Considerando la dificultad de la asignatura y mis habilidades, creo que tendré un buen desempeño.", "reverse_coded": false },
+        { "code": "MSLQ_MSR_01", "subscale": "mslq_metacognitive_sr", "type": "likert_1_7", "text": "Cuando estudio para esta asignatura, me formulo preguntas para ayudar a enfocar mi comprensión.", "reverse_coded": false },
+        { "code": "MSLQ_MSR_02", "subscale": "mslq_metacognitive_sr", "type": "likert_1_7", "text": "Cuando me confundo con algo que estoy estudiando, regreso sobre el tema e intento aclararlo por mí mismo/a.", "reverse_coded": false },
+        { "code": "MSLQ_MSR_03", "subscale": "mslq_metacognitive_sr", "type": "likert_1_7", "text": "Intento reflexionar sobre un tema y decidir qué debo aprender de él en lugar de simplemente leerlo o copiarlo.", "reverse_coded": false },
+        { "code": "MSLQ_MSR_04", "subscale": "mslq_metacognitive_sr", "type": "likert_1_7", "text": "A menudo estudio o realizo actividades de esta asignatura de manera mecánica, sin detenerme a pensar si realmente las comprendí.", "reverse_coded": true },
+        { "code": "MSLQ_ER_01", "subscale": "mslq_effort_regulation", "type": "likert_1_7", "text": "Me esfuerzo por tener éxito en esta asignatura incluso cuando los temas no me resultan interesantes.", "reverse_coded": false },
+        { "code": "MSLQ_ER_02", "subscale": "mslq_effort_regulation", "type": "likert_1_7", "text": "Incluso cuando el material del curso es aburrido o difícil, logro seguir trabajando hasta terminarlo.", "reverse_coded": false },
+        { "code": "MSLQ_ER_03", "subscale": "mslq_effort_regulation", "type": "likert_1_7", "text": "A menudo me siento tan desanimado/a o distraído/a al estudiar para esta asignatura que abandono antes de terminar lo planeado.", "reverse_coded": true }
+      ]
+    },
+    {
+      "id": "sec_04_imi",
+      "title": "Experiencia Motivacional Intrínseca — Escala IMI (Ryan & Deci / McAuley et al.)",
+      "item_count": 13,
+      "items": [
+        { "code": "IMI_INT_01", "subscale": "imi_interest_enjoyment", "type": "likert_1_7", "text": "Disfruto mucho realizando las actividades de aprendizaje de esta asignatura.", "reverse_coded": false },
+        { "code": "IMI_INT_02", "subscale": "imi_interest_enjoyment", "type": "likert_1_7", "text": "Considero que las actividades de esta asignatura son muy interesantes.", "reverse_coded": false },
+        { "code": "IMI_INT_03", "subscale": "imi_interest_enjoyment", "type": "likert_1_7", "text": "Las actividades de esta asignatura no logran mantener mi atención en absoluto.", "reverse_coded": true },
+        { "code": "IMI_INT_04", "subscale": "imi_interest_enjoyment", "type": "likert_1_7", "text": "Describiría el trabajo en esta asignatura como muy entretenido o estimulante.", "reverse_coded": false },
+        { "code": "IMI_CMP_01", "subscale": "imi_perceived_competence", "type": "likert_1_7", "text": "Considero que soy bastante bueno/a resolviendo las actividades de esta asignatura.", "reverse_coded": false },
+        { "code": "IMI_CMP_02", "subscale": "imi_perceived_competence", "type": "likert_1_7", "text": "Me siento satisfecho/a con mi desempeño al realizar las tareas de esta asignatura.", "reverse_coded": false },
+        { "code": "IMI_CMP_03", "subscale": "imi_perceived_competence", "type": "likert_1_7", "text": "Después de trabajar un tiempo en los temas de esta asignatura, me siento bastante competente.", "reverse_coded": false },
+        { "code": "IMI_AUT_01", "subscale": "imi_perceived_choice", "type": "likert_1_7", "text": "Siento que tengo libertad para elegir cómo abordar y estudiar las actividades de esta asignatura.", "reverse_coded": false },
+        { "code": "IMI_AUT_02", "subscale": "imi_perceived_choice", "type": "likert_1_7", "text": "Realizo las actividades de esta asignatura porque quiero aprender y mejorar mis habilidades.", "reverse_coded": false },
+        { "code": "IMI_AUT_03", "subscale": "imi_perceived_choice", "type": "likert_1_7", "text": "Siento que no tengo opciones sobre cómo desarrollar las actividades de esta asignatura; solo hago lo mínimo exigido.", "reverse_coded": true },
+        { "code": "IMI_PRS_01", "subscale": "imi_pressure_tension", "type": "likert_1_7", "text": "Me siento muy tenso/a o estresado/a al realizar las actividades y evaluaciones de esta asignatura.", "reverse_coded": false },
+        { "code": "IMI_PRS_02", "subscale": "imi_pressure_tension", "type": "likert_1_7", "text": "Siento presión constante mientras intento cumplir con las tareas de esta asignatura.", "reverse_coded": false },
+        { "code": "IMI_PRS_03", "subscale": "imi_pressure_tension", "type": "likert_1_7", "text": "Me siento relajado/a y tranquilo/a mientras realizo las actividades de esta asignatura.", "reverse_coded": true }
+      ]
+    }
+  ],
+  "subscales": {
+    "ai_dependency": {
+      "label": "Índice de Dependencia de IA",
+      "instrument": "AI_USAGE",
+      "items": ["DEP_01", "DEP_02", "DEP_03", "DEP_04"]
+    },
+    "mslq_intrinsic": {
+      "label": "MSLQ — Orientación Intrínseca",
+      "instrument": "MSLQ",
+      "items": ["MSLQ_INT_01", "MSLQ_INT_02", "MSLQ_INT_03"]
+    },
+    "mslq_extrinsic": {
+      "label": "MSLQ — Orientación Extrínseca",
+      "instrument": "MSLQ",
+      "items": ["MSLQ_EXT_01", "MSLQ_EXT_02", "MSLQ_EXT_03"]
+    },
+    "mslq_task_value": {
+      "label": "MSLQ — Valor de la Tarea",
+      "instrument": "MSLQ",
+      "items": ["MSLQ_TV_01", "MSLQ_TV_02", "MSLQ_TV_03", "MSLQ_TV_04"]
+    },
+    "mslq_self_efficacy": {
+      "label": "MSLQ — Autoeficacia",
+      "instrument": "MSLQ",
+      "items": ["MSLQ_SE_01", "MSLQ_SE_02", "MSLQ_SE_03", "MSLQ_SE_04"]
+    },
+    "mslq_metacognitive_sr": {
+      "label": "MSLQ — Autorregulación Metacognitiva",
+      "instrument": "MSLQ",
+      "items": ["MSLQ_MSR_01", "MSLQ_MSR_02", "MSLQ_MSR_03", "MSLQ_MSR_04"]
+    },
+    "mslq_effort_regulation": {
+      "label": "MSLQ — Regulación del Esfuerzo",
+      "instrument": "MSLQ",
+      "items": ["MSLQ_ER_01", "MSLQ_ER_02", "MSLQ_ER_03"]
+    },
+    "imi_interest_enjoyment": {
+      "label": "IMI — Interés / Disfrute",
+      "instrument": "IMI",
+      "items": ["IMI_INT_01", "IMI_INT_02", "IMI_INT_03", "IMI_INT_04"]
+    },
+    "imi_perceived_competence": {
+      "label": "IMI — Competencia Percibida",
+      "instrument": "IMI",
+      "items": ["IMI_CMP_01", "IMI_CMP_02", "IMI_CMP_03"]
+    },
+    "imi_perceived_choice": {
+      "label": "IMI — Autonomía / Elección Percibida",
+      "instrument": "IMI",
+      "items": ["IMI_AUT_01", "IMI_AUT_02", "IMI_AUT_03"]
+    },
+    "imi_pressure_tension": {
+      "label": "IMI — Presión / Tensión",
+      "instrument": "IMI",
+      "items": ["IMI_PRS_01", "IMI_PRS_02", "IMI_PRS_03"]
+    }
+  }
+}

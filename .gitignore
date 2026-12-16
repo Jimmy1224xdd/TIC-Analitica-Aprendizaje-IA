@@ -6,6 +6,9 @@ venv/
 env/
 *.egg-info/
 .ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Node / Web
 node_modules/

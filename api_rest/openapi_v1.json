@@ -1,0 +1,946 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API REST — Motor de Analítica de Aprendizaje e IA Generativa (EPN 2026-B)",
+    "description": "**Componente A** del Trabajo de Integración Curricular (FIS — EPN).\n\n- **Responsable:** Jimmy Damian Arias Morales (`jimmy.arias@epn.edu.ec`)\n- **Consumidor:** Componente B — Plataforma Web y Tablero WCAG 2.1 (Sebastián Correa)\n- **Privacidad (LOPDP):** Cero PII en almacenamiento y respuestas; seudonimización irreversible `SHA-256 + salt` y supresión automática de subgrupos con $n < 5$.\n- **Errores:** Formato estándar RFC 7807 (`application/problem+json`).",
+    "contact": {
+      "name": "Jimmy Damian Arias Morales — EPN",
+      "email": "jimmy.arias@epn.edu.ec"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Sistema y Metadatos"
+        ],
+        "summary": "Estado de salud de la API y del dataset analítico",
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/instruments": {
+      "get": {
+        "tags": [
+          "Sistema y Metadatos"
+        ],
+        "summary": "Esquema declarativo de instrumentos (MSLQ, IMI, Uso de IA)",
+        "operationId": "get_instruments_api_v1_instruments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Instruments Api V1 Instruments Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/courses": {
+      "get": {
+        "tags": [
+          "Cursos Piloto"
+        ],
+        "summary": "Catálogo de cursos piloto activos y tamaño muestral agregado",
+        "operationId": "list_courses_api_v1_courses_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response List Courses Api V1 Courses Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/courses/{course_id}/summary": {
+      "get": {
+        "tags": [
+          "Tablero — Módulo 1: Resumen General"
+        ],
+        "summary": "KPIs ejecutivos, consentimiento, cruce académico y calidad de datos",
+        "operationId": "get_course_summary_api_v1_courses__course_id__summary_get",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Course Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Course Summary Api V1 Courses  Course Id  Summary Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/comparative": {
+      "get": {
+        "tags": [
+          "Tablero — Módulos 2 y 3: Rendimiento y Motivación"
+        ],
+        "summary": "Comparación estadística (Welch / Mann-Whitney, d de Cohen, IC 95 %, FDR)",
+        "operationId": "get_comparative_analytics_api_v1_analytics_comparative_get",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Código del curso piloto o 'all'.",
+              "default": "all",
+              "title": "Course Id"
+            },
+            "description": "Código del curso piloto o 'all'."
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Variable de agrupación: 'ai_user_group' (con_ia vs sin_ia) o 'ai_pedagogical_mode' (asistido vs automatizado).",
+              "default": "ai_user_group",
+              "title": "Group By"
+            },
+            "description": "Variable de agrupación: 'ai_user_group' (con_ia vs sin_ia) o 'ai_pedagogical_mode' (asistido vs automatizado)."
+          },
+          {
+            "name": "exclude_flagged",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Si es true, excluye registros marcados con flags de calidad (análisis de sensibilidad).",
+              "default": false,
+              "title": "Exclude Flagged"
+            },
+            "description": "Si es true, excluye registros marcados con flags de calidad (análisis de sensibilidad)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Comparative Analytics Api V1 Analytics Comparative Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/ai-usage": {
+      "get": {
+        "tags": [
+          "Tablero — Módulo 4: Patrones de Uso de IA"
+        ],
+        "summary": "Distribuciones agregadas de frecuencia, herramientas, tareas, modalidad y dependencia",
+        "operationId": "get_ai_usage_analytics_api_v1_analytics_ai_usage_get",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Código del curso piloto o 'all'.",
+              "default": "all",
+              "title": "Course Id"
+            },
+            "description": "Código del curso piloto o 'all'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Ai Usage Analytics Api V1 Analytics Ai Usage Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/ml-patterns": {
+      "get": {
+        "tags": [
+          "Tablero — Módulo 5: Modelos ML y Perfiles"
+        ],
+        "summary": "Clústeres PCA + K-Means (Silhouette) y modelos predictivos validados (Random Forest / Ridge)",
+        "operationId": "get_ml_patterns_api_v1_analytics_ml_patterns_get",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Código del curso piloto o 'all'.",
+              "default": "all",
+              "title": "Course Id"
+            },
+            "description": "Código del curso piloto o 'all'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Ml Patterns Api V1 Analytics Ml Patterns Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/reliability": {
+      "get": {
+        "tags": [
+          "Tablero — Módulo 6: Confiabilidad Psicométrica"
+        ],
+        "summary": "Coeficientes alfa de Cronbach por subescala (MSLQ, IMI, Dependencia IA)",
+        "operationId": "get_reliability_analytics_api_v1_analytics_reliability_get",
+        "parameters": [
+          {
+            "name": "course_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Código del curso piloto o 'all'.",
+              "default": "all",
+              "title": "Course Id"
+            },
+            "description": "Código del curso piloto o 'all'."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Reliability Analytics Api V1 Analytics Reliability Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports/forms": {
+      "post": {
+        "tags": [
+          "Ingesta Ética (Componente A)"
+        ],
+        "summary": "Importar exportación .csv/.xlsx de Microsoft Forms con seudonimización SHA-256",
+        "operationId": "import_microsoft_forms_api_v1_imports_forms_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_microsoft_forms_api_v1_imports_forms_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportFormsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports/academic-records": {
+      "post": {
+        "tags": [
+          "Ingesta Ética (Componente A)"
+        ],
+        "summary": "Importar calificaciones .csv/.xlsx de Moodle/docente y cruzar por student_hash",
+        "operationId": "import_academic_records_api_v1_imports_academic_records_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_academic_records_api_v1_imports_academic_records_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportAcademicResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/reset": {
+      "post": {
+        "tags": [
+          "Sistema y Metadatos"
+        ],
+        "summary": "Recargar dataset piloto sintético de demostración (128 estudiantes ficticios)",
+        "operationId": "reset_synthetic_demo_api_v1_demo_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Reset Synthetic Demo Api V1 Demo Reset Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no encontrado (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación (RFC 7807)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_import_academic_records_api_v1_imports_academic_records_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "Archivo .csv o .xlsx de calificaciones del curso piloto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_academic_records_api_v1_imports_academic_records_post"
+      },
+      "Body_import_microsoft_forms_api_v1_imports_forms_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "Archivo .csv o .xlsx exportado desde Microsoft Forms EPN"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_microsoft_forms_api_v1_imports_forms_post"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "examples": [
+              "ok"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "examples": [
+              "tic-analitica-componente-a"
+            ]
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version",
+            "examples": [
+              "1.0.0"
+            ]
+          },
+          "pipeline_version": {
+            "type": "string",
+            "title": "Pipeline Version",
+            "examples": [
+              "1.0.0"
+            ]
+          },
+          "dataset_loaded": {
+            "type": "boolean",
+            "title": "Dataset Loaded"
+          },
+          "is_synthetic_demo": {
+            "type": "boolean",
+            "title": "Is Synthetic Demo"
+          },
+          "sample_size_n": {
+            "type": "integer",
+            "title": "Sample Size N"
+          },
+          "dataset_hash": {
+            "type": "string",
+            "title": "Dataset Hash"
+          },
+          "privacy_mode": {
+            "type": "string",
+            "title": "Privacy Mode",
+            "examples": [
+              "zero_pii_sha256_salted"
+            ]
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "title": "Timestamp Utc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "api_version",
+          "pipeline_version",
+          "dataset_loaded",
+          "is_synthetic_demo",
+          "sample_size_n",
+          "dataset_hash",
+          "privacy_mode",
+          "timestamp_utc"
+        ],
+        "title": "HealthResponse"
+      },
+      "ImportAcademicResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "dataset_hash": {
+            "type": "string",
+            "title": "Dataset Hash"
+          },
+          "processed_at": {
+            "type": "string",
+            "title": "Processed At"
+          },
+          "academic_import_report": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Academic Import Report"
+          },
+          "privacy_notice": {
+            "type": "string",
+            "title": "Privacy Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "filename",
+          "dataset_hash",
+          "processed_at",
+          "academic_import_report",
+          "privacy_notice"
+        ],
+        "title": "ImportAcademicResponse"
+      },
+      "ImportFormsResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "dataset_hash": {
+            "type": "string",
+            "title": "Dataset Hash"
+          },
+          "processed_at": {
+            "type": "string",
+            "title": "Processed At"
+          },
+          "quality_report": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Quality Report"
+          },
+          "courses_detected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Courses Detected"
+          },
+          "privacy_notice": {
+            "type": "string",
+            "title": "Privacy Notice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "filename",
+          "dataset_hash",
+          "processed_at",
+          "quality_report",
+          "courses_detected",
+          "privacy_notice"
+        ],
+        "title": "ImportFormsResponse"
+      },
+      "ProblemDetail": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "examples": [
+              "https://epn.edu.ec/tic/errors/resource-not-found"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "Recurso no encontrado"
+            ]
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "examples": [
+              404
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "examples": [
+              "Curso 'ISWD999' no encontrado en el dataset activo."
+            ]
+          },
+          "instance": {
+            "type": "string",
+            "title": "Instance",
+            "examples": [
+              "/api/v1/courses/ISWD999/summary"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ],
+        "title": "ProblemDetail",
+        "description": "Respuesta de error estandarizada según RFC 7807."
+      }
+    }
+  }
+}
