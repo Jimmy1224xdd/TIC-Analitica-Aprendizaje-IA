@@ -7,7 +7,9 @@
   "likert_scale": {
     "min": 1,
     "max": 7,
-    "reverse_formula": "8 - x"
+    "reverse_formula": "8 - x",
+    "reverse_scoring_methodology": "Codificación inversa estándar en escalas Likert (Pintrich et al., 1991; Ryan & Deci): los ítems redactados en negativo (reverse_coded=true) actúan como control de lectura atenta y se invierten con (max + min) - x = 8 - x para alinear todas las respuestas en la misma dirección antes de promediar.",
+    "subscale_aggregation_rule": "Cada subescala se calcula como el promedio de sus ítems (ya invertidos). Si faltan más del 20 % de ítems en una subescala, se marca como incompleta (NaN) sin imputación artificial."
   },
   "total_items": 45,
   "sections": [
@@ -97,56 +99,67 @@
     "ai_dependency": {
       "label": "Índice de Dependencia de IA",
       "instrument": "AI_USAGE",
+      "description": "Mide qué tanto el estudiante depende de la IA para resolver tareas o usa sus respuestas sin verificación crítica.",
       "items": ["DEP_01", "DEP_02", "DEP_03", "DEP_04"]
     },
     "mslq_intrinsic": {
       "label": "MSLQ — Orientación Intrínseca",
       "instrument": "MSLQ",
+      "description": "Evalúa si el estudiante aprende por curiosidad, reto intelectual y comprensión profunda de la asignatura.",
       "items": ["MSLQ_INT_01", "MSLQ_INT_02", "MSLQ_INT_03"]
     },
     "mslq_extrinsic": {
       "label": "MSLQ — Orientación Extrínseca",
       "instrument": "MSLQ",
+      "description": "Evalúa si su motivación principal son recompensas externas como la calificación, el promedio o superar a otros.",
       "items": ["MSLQ_EXT_01", "MSLQ_EXT_02", "MSLQ_EXT_03"]
     },
     "mslq_task_value": {
       "label": "MSLQ — Valor de la Tarea",
       "instrument": "MSLQ",
+      "description": "Mide qué tan útil, relevante e interesante considera el estudiante el contenido del curso para su formación.",
       "items": ["MSLQ_TV_01", "MSLQ_TV_02", "MSLQ_TV_03", "MSLQ_TV_04"]
     },
     "mslq_self_efficacy": {
       "label": "MSLQ — Autoeficacia",
       "instrument": "MSLQ",
+      "description": "Refleja la confianza del estudiante en su capacidad para comprender conceptos complejos y lograr un buen desempeño.",
       "items": ["MSLQ_SE_01", "MSLQ_SE_02", "MSLQ_SE_03", "MSLQ_SE_04"]
     },
     "mslq_metacognitive_sr": {
       "label": "MSLQ — Autorregulación Metacognitiva",
       "instrument": "MSLQ",
+      "description": "Evalúa si planifica, monitorea y verifica su propia comprensión en lugar de estudiar de forma mecánica.",
       "items": ["MSLQ_MSR_01", "MSLQ_MSR_02", "MSLQ_MSR_03", "MSLQ_MSR_04"]
     },
     "mslq_effort_regulation": {
       "label": "MSLQ — Regulación del Esfuerzo",
       "instrument": "MSLQ",
+      "description": "Mide la constancia y persistencia del estudiante cuando el material resulta difícil o poco atractivo.",
       "items": ["MSLQ_ER_01", "MSLQ_ER_02", "MSLQ_ER_03"]
     },
     "imi_interest_enjoyment": {
       "label": "IMI — Interés / Disfrute",
       "instrument": "IMI",
+      "description": "Indicador central de motivación intrínseca: qué tanto disfruta y encuentra estimulantes las actividades del curso.",
       "items": ["IMI_INT_01", "IMI_INT_02", "IMI_INT_03", "IMI_INT_04"]
     },
     "imi_perceived_competence": {
       "label": "IMI — Competencia Percibida",
       "instrument": "IMI",
+      "description": "Percepción de habilidad y satisfacción con el propio desempeño al resolver las tareas de la asignatura.",
       "items": ["IMI_CMP_01", "IMI_CMP_02", "IMI_CMP_03"]
     },
     "imi_perceived_choice": {
       "label": "IMI — Autonomía / Elección Percibida",
       "instrument": "IMI",
+      "description": "Grado de libertad y decisión personal que percibe el estudiante sobre cómo abordar su aprendizaje.",
       "items": ["IMI_AUT_01", "IMI_AUT_02", "IMI_AUT_03"]
     },
     "imi_pressure_tension": {
       "label": "IMI — Presión / Tensión",
       "instrument": "IMI",
+      "description": "Indicador negativo de experiencia motivacional: nivel de estrés o presión percibida (a mayor puntaje, mayor tensión).",
       "items": ["IMI_PRS_01", "IMI_PRS_02", "IMI_PRS_03"]
     }
   }
